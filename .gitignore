@@ -1,0 +1,7 @@
+# Built by build-macos/build.sh, filled by the install scripts
+/bin/
+
+# Upstream checkouts and intermediate build products (build-macos/build.sh)
+/build-macos/work/
+
+.DS_Store

@@ -4,6 +4,11 @@
 # install script for PiDP-10 rpdp remote terminals
 #
 
+# on a Mac, hand over to the macOS installer
+if [ "$(uname -s)" == "Darwin" ]; then
+    exec "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/install-rpdp-macos.sh" "$@"
+fi
+
 # check this script is NOT run as root
 if [ "$(whoami)" == "root" ]; then
     echo script must NOT be run as root
