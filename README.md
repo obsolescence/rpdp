@@ -9,6 +9,7 @@ Supports:
 - Linux X86_64 (Ubuntu)
 - Windows 11 with WSL subsystem (Ubuntu)
 - Raspberry Pi (Bookworm 64 bit)
+- macOS (Apple Silicon and Intel) -- see [Installation on macOS](#installation-on-macos)
 <br>
 Included terminal simulators:
 - Knight TV
@@ -32,6 +33,31 @@ Included terminal simulators:
 - it will modify pdp.sh and imlac.simh, and as this is an early alpha version - in case of trouble, just check those two files
 
 
+# Installation on macOS:
+
+macOS has no prebuilt binaries, because Mach-O executables hardcode the
+paths of the libraries they link and those differ between Macs. Instead
+the terminals are built from source, which is scripted and needs no root:
+
+```
+brew install sdl2
+git clone https://github.com/obsolescence/rpdp
+cd rpdp
+./install/install-rpdp-macos.sh
+```
+
+Everything lands in `rpdp/bin` inside the checkout; the only thing put
+outside it is a symlink named `rpdp` on your PATH. The installer asks for
+the hostname and user name of your PiDP-10 just like the Linux one.
+
+All the terminals are supported. `rpdp con` additionally needs
+[XQuartz](https://www.xquartz.org) and `rpdp tek` needs `brew install
+gtk+3`; both are optional and can be added later.
+
+**See [README-macos.md](README-macos.md)** for the full guide: running the
+terminals, troubleshooting, rebuilding, and what had to change to make the
+simulators build on macOS.
+
 # Use:
 
 Just like the `pdp` command on the PiDP-10 itself, so just type `rpdp vt52` for a VT-52 terminal connection, etc.
@@ -41,6 +67,7 @@ Just like the `pdp` command on the PiDP-10 itself, so just type `rpdp vt52` for 
 - `rpdp vt52` -- DEC VT-52 terminal
 - `rpdp dp3300` -- Datapoint 3300 terminal
 - `rpdp imlac` -- Imlac terminal/minicomputer
+- `rpdp vt05` -- DEC VT05 terminal (macOS only for now; commented out in the Linux rpdp.sh)
 - `rpdp tek` -- Tektronix 4010 storage tube graphics terminal
 <br>
 Don't forget to press F11 for full-screen mode!
@@ -55,8 +82,8 @@ Don't forget, if you want to switch Teletypes in mid-flight, leave the first Tel
   
 # Warning...
 
-Note: very early beta version, and this version particularly *depends on your system using the apt package manager* (Ubuntu, Debian). 
-<br>Edit install-rpdp.sh to use any other package manager.
+Note: very early beta version, and the Linux install particularly *depends on your system using the apt package manager* (Ubuntu, Debian). 
+<br>Edit install-rpdp.sh to use any other package manager. On macOS, install-rpdp-macos.sh uses Homebrew.
 <br>
 So far, only tested on Ubuntu 22.04. Let me know of any problems on other systems.
 There's been confirmation that the incuded binaries work on Windows 11 with WSL subsystem (Ubuntu). The bin/pdp.sh has not been tested on Windows yet though. Feedback requested!
