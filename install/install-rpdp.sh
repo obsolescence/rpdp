@@ -79,9 +79,6 @@ case $yn in
         fi
         mkdir /opt/rpdp/bin
         cp /opt/rpdp/store-$archi/* /opt/rpdp/bin
-        echo "Copying dependency sound files."
-        sudo mkdir -p /opt/pidp10/bin
-        sudo cp -r /opt/rpdp/install/dependencies/sounds /opt/pidp10/bin
         echo "...Done."
         ;;
     [Nn]* ) ;;
@@ -121,6 +118,7 @@ case $yn in
 	    sudo apt install -y libpcap-dev
         sudo apt install -y lxterminal
 	    sudo apt install -y libsdl2-mixer-2.0-0
+        sudo apt install -y libsdl2-2.0-0
         sudo apt install -y libxft2
 	    #Most systems do not come with telnet installed, so --
         sudo apt-get install -y telnet

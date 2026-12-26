@@ -18,10 +18,10 @@ if [ $# -eq 0 ]; then
 else
 	case $1 in
 		con)
-			nohup /opt/rpdp/bin/sty -e telnet $pidpremote 1025 > /dev/null 2>&1 &
+			nohup /opt/rpdp/bin/tty33 telnet $pidpremote 1025 > /dev/null 2>&1 &
 			;;
 		telcon)
-			nohup lxterminal --command="telnet $pidpremote 1025" > /dev/null 2>&1 &
+			nohup /opt/rpdp/bin/tty33 --fast -m telnet $pidpremote 1025 > /dev/null 2>&1 &
 			;;
 		vt52)
 			nohup /opt/rpdp/bin/vt52 -B telnet $pidpremote 10018 > /dev/null 2>&1 &
