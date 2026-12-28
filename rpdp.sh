@@ -277,7 +277,16 @@ p10_console() {
 		echo " No PiDP-10 is configured (see $CONF)."
 		return 1
 	fi
-	echo " PiDP-10 operator console: ssh -t $pidp10_user@$pidp10 pdp"
+	local c
+	echo
+	echo " The PiDP-10 operator console: an ssh session to $pidp10_user@$pidp10"
+	echo " that attaches to the PiDP-10's simulator console (screen session pidp10)."
+	echo " To leave: press Ctrl-A, then d."
+	echo
+	if [ "$1" = pause ]; then
+		read -r -p " Press Enter to continue (q to cancel): " c || return 1
+		case "$c" in q|Q) return 1 ;; esac
+	fi
 	ssh -t "$pidp10_user@$pidp10" 'pdp'
 }
 
@@ -288,7 +297,7 @@ zoo_console() {
 	fi
 	zoo_load
 	local -a names=() idx=()
-	local i j c
+	local i j c x
 	for i in "${!ZH_NAME[@]}"; do
 		[ "${ZH_CAGE[$i]}" = external ] && continue
 		names+=("${ZH_NAME[$i]}"); idx+=("$i")
@@ -297,6 +306,13 @@ zoo_console() {
 		echo " No arpanet-zoo hosts in the list - run 'rpdp refresh' first."
 		return 1
 	fi
+	echo
+	echo " The arpanet-zoo host console: an ssh session to $zoo that attaches"
+	echo " to the simulator console of a zoo host (a tmux session)."
+	echo " To leave: press Ctrl-b, then d."
+	echo
+	read -r -p " Press Enter to see the hosts (q to cancel): " x || return 1
+	case "$x" in q|Q) return 1 ;; esac
 	echo
 	echo " arpanet-zoo host console ($zoo):"
 	echo
@@ -407,7 +423,7 @@ menu_main() {
 			5) state_set lasttype imlac;  choose_dest imlac  && launch imlac ;;
 			6) state_set lasttype tek;    choose_dest tek    && launch tek ;;
 			7) state_set lasttype dp3300; choose_dest dp3300 && launch dp3300 ;;
-			8) p10_console ;;
+			8) p10_console pause ;;
 			9) zoo_console ;;
 			r|R) zoo_refresh ;;
 			q|Q) exit 0 ;;

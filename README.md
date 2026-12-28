@@ -104,6 +104,10 @@ The menu also offers:
 or from the command line: `rpdp console` (the PiDP-10) and `rpdp console mit-dms`
 (a zoo host).
 
+Both attach to a console session on the remote machine without disturbing it:
+the PiDP-10's console is a `screen` session (leave with Ctrl-A, then d), a zoo
+host's console is a tmux session (leave with Ctrl-b, then d).
+
 <br>
 
 # Note on operating systems and port numbers:
