@@ -1,0 +1,5 @@
+attach -u tty 12345,connect=@HOST@:@PORT@;notelnet
+set rom type=stty
+load -s ./ssv22.iml
+reset
+go

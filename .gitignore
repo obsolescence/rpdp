@@ -1,0 +1,5 @@
+bin/
+rpdp.conf
+zoo.list
+rpdp.state
+*.new

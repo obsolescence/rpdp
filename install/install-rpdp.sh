@@ -1,7 +1,8 @@
 #!/bin/bash
 #
 #
-# install script for PiDP-10 rpdp remote terminals
+# install script for rpdp — remote terminal simulators for a PiDP-10
+# and an arpanet-zoo server
 #
 
 # check this script is NOT run as root
@@ -17,11 +18,12 @@ fi
 
 echo 
 echo
-echo PiDP-10 rpdp install script
-echo ===========================
+echo rpdp install script
+echo ====================
 echo
 echo
-echo INSTALL TERMINAL SIMULATORS FOR REMOTE PiDP-10 CONNECTIONS
+echo INSTALL TERMINAL SIMULATORS FOR REMOTE CONNECTIONS
+echo "  to a PiDP-10, to an arpanet-zoo server, or to both"
 echo
 echo This script is minimally invasive to your Linux. 
 echo All it does outside echo its own directory is, if you allow, 
@@ -79,6 +81,8 @@ case $yn in
         fi
         mkdir /opt/rpdp/bin
         cp /opt/rpdp/store-$archi/* /opt/rpdp/bin
+        cp /opt/rpdp/rpdp.sh /opt/rpdp/imlac.simh /opt/rpdp/bin/
+        chmod +x /opt/rpdp/bin/rpdp.sh
         echo "...Done."
         ;;
     [Nn]* ) ;;
@@ -139,37 +143,81 @@ esac
 
 
 # ---------------------------
-# Modify rpdp.sh and simlac.simh with right hostname and user name
+# Configure rpdp: the PiDP-10 and/or the arpanet-zoo server
 # ---------------------------
 echo
-read -p "Modify config files with correct hostname and user name? " yn
+read -p "Configure rpdp (host names and user names)? " yn
 case $yn in
-    [Yy]* ) 
+    [Yy]* )
+        # the current answers are the defaults if rpdp.conf exists
+        pidp10=""; pidp10_user=""; zoo=""; zoo_user=""; zoodir="arpanet-zoo"
+        if [ -r /opt/rpdp/rpdp.conf ]; then . /opt/rpdp/rpdp.conf; fi
+
         while true; do
             echo
-	    echo ----------------------------------------------------
-            echo Do not forget to add .local to the hostname if you
-	    echo connect to a PiDP-10 that is on the same network.
-	    echo ----------------------------------------------------
-            read -p "Hostname of the PiDP-10? " hostnm
-            read -p "User name on the PiDP-10? " usernm
-            echo "OK. Host name is $hostnm and user name is $usernm"
+            echo "You can use RPDP with a PiDP-10, with an arpanet-zoo server, or with both."
+            echo "Leave a host name blank if you do not have that machine."
             echo ----------------------------------------------------
-            read -p "Correct? (y/n) " ynnm
-            if [[ "$ynnm" == "Y" || "$ynnm" == "y" ]]; then
-                if [[ "$hostnm" != *"."* ]]; then
-                    hostnm="$hostnm.local"
+            read -r -p "Host name of your PiDP-10 [${pidp10}]: " newpidp10
+            newpidp10=${newpidp10:-$pidp10}
+            if [ -n "$newpidp10" ]; then
+                if [[ "$newpidp10" != *"."* ]] && [[ "$newpidp10" != *":"* ]]; then
+                    newpidp10="$newpidp10.local"
                 fi
-                sed -i "s/^pidpremote=.*/pidpremote=\"$hostnm\"/" "/opt/rpdp/bin/rpdp.sh"
-                sed -i "s/^piuser=.*/piuser=\"$usernm\"/" "/opt/rpdp/bin/rpdp.sh"
-                sed -i "s/attach -u tty 12345,connect=.*.local:10003;notelnet/attach -u tty 12345,connect=$hostnm:10003;notelnet/" /opt/rpdp/bin/imlac.simh
-                break
+                read -r -p "User name on the PiDP-10 [${pidp10_user:-pi}]: " newpiuser
+                newpiuser=${newpiuser:-${pidp10_user:-pi}}
+            else
+                newpiuser=""
             fi
+            echo ----------------------------------------------------
+            read -r -p "Host name of your arpanet-zoo server [${zoo}]: " newzoo
+            newzoo=${newzoo:-$zoo}
+            if [ -n "$newzoo" ]; then
+                read -r -p "User name on the arpanet-zoo server [${zoo_user}]: " newzoo_user
+                newzoo_user=${newzoo_user:-$zoo_user}
+                read -r -p "arpanet-zoo directory on that server [$zoodir]: " newzoodir
+                newzoodir=${newzoodir:-$zoodir}
+            else
+                newzoo_user=""; newzoodir=$zoodir
+            fi
+            echo ----------------------------------------------------
+            echo "  PiDP-10:      ${newpidp10:-(none)}   user: ${newpiuser:-(none)}"
+            echo "  arpanet-zoo:  ${newzoo:-(none)}   user: ${newzoo_user:-(none)}   dir: ${newzoodir}"
+            echo
+            read -r -p "Correct? (y/n) " ynnm
+            case $ynnm in
+                [Yy]*) break ;;
+            esac
         done
+
+        cat > /opt/rpdp/rpdp.conf <<EOF
+# rpdp configuration - written by install/install-rpdp.sh
+# Leave a machine empty if you do not have it.
+
+# your PiDP-10
+pidp10="$newpidp10"
+pidp10_user="$newpiuser"
+
+# your arpanet-zoo server
+zoo="$newzoo"
+zoo_user="$newzoo_user"
+zoodir="$newzoodir"
+EOF
+        echo "...Wrote /opt/rpdp/rpdp.conf"
         echo "...Done."
+
+        if [ -n "$newzoo" ]; then
+            echo
+            read -p "Fetch the arpanet-zoo host list now? (ssh to $newzoo_user@$newzoo) " yn
+            case $yn in
+                [Yy]* ) /opt/rpdp/bin/rpdp.sh refresh ;;
+            esac
+        fi
         ;;
     [Nn]* ) ;;
     * ) echo "Please answer yes or no." ;;
 esac
-echo "...Done."
 
+echo
+echo "Done. Type 'rpdp' for the menu."
+echo
